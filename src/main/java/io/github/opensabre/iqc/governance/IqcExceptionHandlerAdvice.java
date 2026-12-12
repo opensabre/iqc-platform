@@ -29,9 +29,4 @@ public class IqcExceptionHandlerAdvice {
     public Result<?> accessDenied(SecurityException exception) {
         return Result.fail(IqcErrorType.ACCESS_DENIED, exception.getMessage());
     }
-
-    @ExceptionHandler(IllegalStateException.class)
-    public Result<?> invalidState(IllegalStateException exception) {
-        return Result.fail(IqcErrorType.INVALID_STATE, exception.getMessage());
-    }
 }
