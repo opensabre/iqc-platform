@@ -1,5 +1,6 @@
 package io.github.opensabre.iqc.result.llm;
 
+import io.github.opensabre.iqc.governance.IqcException;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.github.opensabre.iqc.integration.iac.IacConsumerClient;
 import io.github.opensabre.iqc.integration.iac.IacResponses;
@@ -38,7 +39,7 @@ public class SnapshotChatModelRouter {
     private ChatResponse invoke(Prompt prompt, JsonNode snapshot, boolean tools) {
         // Legacy deployment-only models are not IAC assets. Never use them as fallback for IAC errors.
         if (snapshot == null || !hasManagedConfiguration(snapshot)) {
-            if (legacyModel == null) throw new IllegalStateException("旧版部署默认模型未启用");
+            if (legacyModel == null) throw IqcException.invalidState("旧版部署默认模型未启用");
             return taskDefault(snapshot).call(prompt);
         }
         var turns = prompt.getInstructions().stream().map(message ->
@@ -64,7 +65,7 @@ public class SnapshotChatModelRouter {
         JsonNode overrides = snapshot == null ? com.fasterxml.jackson.databind.node.NullNode.getInstance() : snapshot.path("taskOverrides");
         if (!overrides.has("temperature") && !overrides.has("timeoutSeconds")) return legacyModel;
         if (!(legacyModel instanceof org.springframework.ai.openai.OpenAiChatModel model))
-            throw new IllegalStateException("当前默认模型不支持任务温度或超时参数");
+            throw IqcException.invalidState("当前默认模型不支持任务温度或超时参数");
         var options = model.getOptions().mutate();
         if (overrides.has("temperature")) options.temperature(overrides.path("temperature").asDouble());
         if (overrides.has("timeoutSeconds")) options.timeout(java.time.Duration.ofSeconds(overrides.path("timeoutSeconds").asInt()));
