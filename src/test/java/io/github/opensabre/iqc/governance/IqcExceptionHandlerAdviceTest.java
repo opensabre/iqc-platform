@@ -26,7 +26,7 @@ class IqcExceptionHandlerAdviceTest {
 
     @Test
     void mapsInvalidStateToIqcErrorCode() {
-        Result<?> result = advice.invalidState(new IllegalStateException("wrong state"));
+        Result<?> result = advice.businessException(IqcException.invalidState("wrong state"));
 
         assertEquals(IqcErrorType.INVALID_STATE.getCode(), result.getCode());
     }
