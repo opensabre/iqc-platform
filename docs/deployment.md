@@ -39,6 +39,8 @@
 仓库提供 `base-k8s/docker-compose-iqc-platform.yml` 作为服务运行模板；镜像、数据库密码和治理令牌必须由部署环境显式注入。
 该 Compose 文件同时提供 `iqc-platform-admin` 前端容器；前端容器只负责静态资源和 `/api`、`/oauth2` 反向代理，业务请求仍统一进入 OpenSabre Gateway。
 
+所有 IQC Compose 文件统一维护在 `base-k8s`。部署到独立主机（例如 hwy）时，复用 `base-k8s/docker-compose-iqc-platform.yml`，并叠加 `base-k8s/overrides/iqc-platform-hwy.yml`；主机地址和凭据从 `base-k8s/profiles/hwy/.env` 注入。hwy 启动只选择 `iqc-platform` 服务，不会启动中间件、迁移任务或前端。具体命令、环境文件模板和网络说明见 `base-k8s/docs/modules/compose-deployment.md`。
+
 后端镜像沿用 OpenSabre Framework 父 POM 的 Jib 配置构建：`mvn -DskipTests -Djib.to.image=<registry>/opensabre/iqc-platform:<tag> jib:build`；不要另行维护重复的后端 Dockerfile。
 
 ## 2. 数据库初始化
